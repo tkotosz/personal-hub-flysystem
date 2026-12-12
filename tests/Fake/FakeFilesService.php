@@ -19,6 +19,9 @@ use function Safe\unlink;
  * Runs tests/Fake/files-service.php under PHP's built-in server (a few workers, so a stream
  * still being read does not block the next request), on the first free port from 58200 (the
  * range this package's tests use), with a fresh storage folder.
+ *
+ * With FILES_TEST_URL (and FILES_TEST_SECRET, its SERVICE_TOKEN_SECRET) set, the tests run
+ * against that files service instead, a real one: it must grant what GRANTS says.
  */
 final class FakeFilesService
 {
@@ -29,7 +32,7 @@ final class FakeFilesService
 
     private static ?self $running = null;
 
-    /** @param resource $process */
+    /** @param ?resource $process */
     private function __construct(public readonly string $url, private $process)
     {
     }
@@ -39,6 +42,10 @@ final class FakeFilesService
     {
         if (self::$running !== null) {
             return self::$running;
+        }
+        $real = getenv('FILES_TEST_URL');
+        if (is_string($real) && $real !== '') {
+            return self::$running = new self($real, null);
         }
         $root = tempnam(sys_get_temp_dir(), 'fake-files');
         unlink($root);
@@ -83,15 +90,18 @@ final class FakeFilesService
     }
 
     /** A token as personal-hub's bin/add-service writes it: `<caller>.<signature>`. */
-    public static function token(string $caller, string $secret = self::SECRET): string
+    public static function token(string $caller, ?string $secret = null): string
     {
+        $secret ??= is_string(getenv('FILES_TEST_SECRET')) ? (string) getenv('FILES_TEST_SECRET') : self::SECRET;
         $signature = hash_hmac('sha256', 'personal-hub:' . $caller, $secret, true);
         return $caller . '.' . rtrim(strtr(base64_encode($signature), '+/', '-_'), '=');
     }
 
     public function stop(): void
     {
-        proc_terminate($this->process);
+        if ($this->process !== null) {
+            proc_terminate($this->process);
+        }
     }
 
     /** @phpstan-impure the server may start answering between two calls */

@@ -69,7 +69,9 @@ vendor/bin/phpcs                   # code style (PSR-12, classes imported with u
 ```
 
 The tests run Flysystem's own adapter test suite against a stand-in for the files service
-(`tests/Fake/`, on PHP's built-in server, ports from 58200).
+(`tests/Fake/`, on PHP's built-in server, ports from 58200). Against a real files service:
+`FILES_TEST_URL=<its address> FILES_TEST_SECRET=<its SERVICE_TOKEN_SECRET> vendor/bin/phpunit`
+(it must grant `wornways` read access to `activities`).
 
 ## License
 
