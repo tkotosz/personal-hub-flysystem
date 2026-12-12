@@ -1,0 +1,22 @@
+# Level max, plus PHPStan's own extensions, included by hand (no extension installer):
+# deprecated calls, PHPUnit's assertions understood (and asserts that always pass or fail
+# reported), the strict rules (except `?:`, allowed); and thecodingmachine/safe's rule: a PHP
+# function that fails by returning false is called as its Safe\ version, which throws.
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    # The stand-in files service: a plain script for PHP's built-in server, without Composer's
+    # autoloader (so without Safe), kept short on purpose.
+    excludePaths:
+        - tests/Fake/files-service.php
+    strictRules:
+        disallowedShortTernary: false

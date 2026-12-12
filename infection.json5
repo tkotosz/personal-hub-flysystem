@@ -1,0 +1,8 @@
+{
+    // Mutation testing: `infection` changes src/ in small ways and checks that a test fails.
+    // When mutants are left that no test can tell apart, say here why.
+    "source": {
+        "directories": ["src"]
+    },
+    "minCoveredMsi": 95
+}

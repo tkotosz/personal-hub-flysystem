@@ -1,0 +1,46 @@
+{
+    "name": "tkotosz/personal-hub-flysystem",
+    "description": "A Flysystem adapter for personal-hub's files service: a service's files through Flysystem, streamed both ways",
+    "type": "library",
+    "keywords": [
+        "flysystem",
+        "filesystem",
+        "personal-hub"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "league/flysystem": "^3.36",
+        "league/mime-type-detection": "^1.16",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/http-client-contracts": "^3.6",
+        "thecodingmachine/safe": "^3.5"
+    },
+    "require-dev": {
+        "league/flysystem-adapter-test-utilities": "^3.30",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.5",
+        "slevomat/coding-standard": "^8.32",
+        "squizlabs/php_codesniffer": "^4.0",
+        "thecodingmachine/phpstan-safe-rule": "^1.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Tkotosz\\PersonalHubFlysystem\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tkotosz\\PersonalHubFlysystem\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false
+        }
+    }
+}
