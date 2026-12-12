@@ -33,7 +33,5 @@ are called as their `Safe\` version; PHPStan reports one that isn't).
     chmod +x /usr/local/bin/infection && cp -r /src /work && cd /work
     infection --threads=max --no-progress --show-mutations'
   ```
-- Documentation: `docs/` (Markdown, MyST, Sphinx), published on Read the Docs; the build command
-  is at the top of `docs/conf.py`. The build is strict: a warning fails it.
 - CI (`.github/workflows/ci.yml`): its job names are the required checks of the "CI must pass"
   ruleset; renaming a job or changing the matrix means updating the ruleset.
