@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tkotosz\PersonalHubFlysystem\Tests;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\HttpClient;
+use Tkotosz\PersonalHubFlysystem\FilesServiceAdapter;
 use Tkotosz\PersonalHubFlysystem\Tests\Fake\FakeFilesService;
 
 use function Safe\exec;
@@ -49,6 +51,10 @@ final class ReadmeTest extends TestCase
         } finally {
             unlink($file);
         }
+
+        // The example writes into the shared fake service: leave it empty for the other tests.
+        (new FilesServiceAdapter(HttpClient::create(), $service->url, FakeFilesService::token('wornways'), 'wornways'))
+            ->deleteDirectory('videos');
 
         self::assertIsArray($output);
         self::assertContainsOnlyString($output);
