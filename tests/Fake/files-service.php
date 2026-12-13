@@ -216,8 +216,11 @@ if (($uri === '/move' || $uri === '/copy') && $method === 'POST') {
     if (!is_file("$data/$from")) {
         fail(404, 'not_found', $from);
     }
-    if (file_exists("$data/$to")) {
+    if (is_dir("$data/$to") || (is_file("$data/$to") && ($body['overwrite'] ?? false) !== true)) {
         fail(409, 'conflict', $to);
+    }
+    if (is_file("$data/$to")) {
+        unlink("$data/$to"); // overwrite: the real service soft-deletes it
     }
     @mkdir(dirname("$data/$to"), 0777, true);
     $uri === '/move' ? rename("$data/$from", "$data/$to") : copy("$data/$from", "$data/$to");

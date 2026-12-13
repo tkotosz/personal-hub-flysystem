@@ -239,8 +239,8 @@ final class FilesServiceAdapter implements FilesystemAdapter, ChecksumProvider
     }
 
     /**
-     * Moving onto an existing file replaces it, as Flysystem expects: the files service refuses
-     * that (409), so the file there is deleted first.
+     * Moving onto an existing file replaces it, as Flysystem expects (`"overwrite": true`; the
+     * files service keeps the replaced file restorable).
      */
     public function move(string $source, string $destination, Config $config): void
     {
@@ -458,19 +458,14 @@ final class FilesServiceAdapter implements FilesystemAdapter, ChecksumProvider
     /** `/move` or `/copy`; a file already at the destination is deleted first and the call repeated. */
     private function transfer(string $endpoint, string $source, string $destination): void
     {
-        $body = json_encode([
-            'from' => $this->prefixer->prefixPath($source),
-            'to' => $this->prefixer->prefixPath($destination),
-        ], JSON_THROW_ON_ERROR);
-        $send = fn (): ResponseInterface => $this->request('POST', $endpoint, [
+        $response = $this->request('POST', $endpoint, [
             'headers' => ['content-type' => 'application/json'],
-            'body' => $body,
+            'body' => json_encode([
+                'from' => $this->prefixer->prefixPath($source),
+                'to' => $this->prefixer->prefixPath($destination),
+                'overwrite' => true,
+            ], JSON_THROW_ON_ERROR),
         ]);
-        $response = $send();
-        if ($response->getStatusCode() === 409) {
-            $this->delete($destination);
-            $response = $send();
-        }
         if ($response->getStatusCode() !== 200) {
             throw $this->errorOf($response);
         }
