@@ -57,7 +57,9 @@ final class FakeFilesService
             // `exec`: the shell becomes the server, so stopping the process stops the server
             $process = proc_open(
                 sprintf(
-                    'exec %s -S 127.0.0.1:%d %s',
+                    // PHP 8.6's built-in server refuses bodies over post_max_size (413); the
+                    // streaming test sends 64 MB
+                    'exec %s -d post_max_size=512M -S 127.0.0.1:%d %s',
                     escapeshellarg(PHP_BINARY),
                     $port,
                     escapeshellarg(__DIR__ . '/files-service.php'),
