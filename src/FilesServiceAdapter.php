@@ -31,7 +31,6 @@ use League\MimeTypeDetection\FinfoMimeTypeDetector;
 use League\MimeTypeDetection\MimeTypeDetector;
 use Safe\DateTimeImmutable;
 use Safe\Exceptions\DatetimeException;
-use Symfony\Component\HttpClient\Response\StreamWrapper;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -150,12 +149,7 @@ final class FilesServiceAdapter implements FilesystemAdapter, ChecksumProvider
     /** @return resource */
     public function readStream(string $path)
     {
-        $response = $this->download($path);
-        try {
-            return StreamWrapper::createResource($response, $this->client);
-        } catch (ExceptionInterface $error) {
-            throw UnableToReadFile::fromLocation($path, $error->getMessage(), $error);
-        }
+        return ResponseStream::of($this->client, $this->download($path, ['buffer' => false]));
     }
 
     /** A file that is not there is already deleted. */
@@ -347,10 +341,11 @@ final class FilesServiceAdapter implements FilesystemAdapter, ChecksumProvider
         return fstat($contents)['size'] - ftell($contents);
     }
 
-    private function download(string $path): ResponseInterface
+    /** @param array<string, mixed> $options */
+    private function download(string $path, array $options = []): ResponseInterface
     {
         try {
-            $response = $this->request('GET', '/files/' . $this->encodedPath($path));
+            $response = $this->request('GET', '/files/' . $this->encodedPath($path), $options);
             $status = $response->getStatusCode();
         } catch (Throwable $error) {
             throw UnableToReadFile::fromLocation($path, $error->getMessage(), $error);
