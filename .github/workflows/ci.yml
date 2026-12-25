@@ -47,7 +47,11 @@ jobs:
         run: composer validate --strict
 
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}
+        # GitHub refuses a download now and then (HTTP 429), so a failed install is tried again;
+        # what was already downloaded is kept
+        run: |
+          install() { composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}; }
+          install || { sleep 20; install; } || { sleep 60; install; }
 
       - name: Run the tests
         run: vendor/bin/phpunit
@@ -69,7 +73,10 @@ jobs:
           tools: composer:v2
 
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress
+        # tried again, as above
+        run: |
+          install() { composer update --no-interaction --no-progress; }
+          install || { sleep 20; install; } || { sleep 60; install; }
 
       # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
       - name: Run PHP_CodeSniffer
@@ -89,7 +96,10 @@ jobs:
           tools: composer:v2, infection
 
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress
+        # tried again, as above
+        run: |
+          install() { composer update --no-interaction --no-progress; }
+          install || { sleep 20; install; } || { sleep 60; install; }
 
       - name: Run Infection (the share of covered mutants caught set in infection.json5)
         run: infection --threads=max --no-progress --show-mutations
