@@ -23,7 +23,10 @@ are called as their `Safe\` version; PHPStan reports one that isn't).
 - Code style: `vendor/bin/phpcs` (PSR-12, and classes imported with `use`, root-namespace ones too),
   `vendor/bin/phpcbf` fixes what it reports.
 - Mutation testing: `infection` with pcov or Xdebug (CI: PHP 8.4 with pcov); at least the share
-  of covered mutants set in `infection.json5` must be caught. Without pcov locally, after
+  of covered mutants set in `infection.json5` must be caught. In CI a pull request mutates only
+  the lines it changes (`--git-diff-lines --git-diff-base=origin/main
+  --ignore-msi-with-no-mutations`, the same locally on a branch); it never mutates all of
+  `src/`. Without pcov locally, after
   `composer install`, in a container working on a copy (nothing written back):
 
   ```sh
