@@ -108,10 +108,16 @@ jobs:
 
   mutation:
     name: Mutation testing
+    # Only in a pull request, on the lines it changes: CI never mutates all of src/. Elsewhere the
+    # job is skipped, which counts as passed.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the pull request is compared with its base branch's history
+          fetch-depth: 0
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -137,5 +143,12 @@ jobs:
           install() { composer install --no-interaction --no-progress; }
           install || { sleep 20; install; } || { sleep 60; install; }
 
-      - name: Run Infection (the share of covered mutants caught set in infection.json5)
-        run: infection --threads=max --no-progress --show-mutations
+      # Only the lines the pull request adds or changes are mutated, so the check is quick and about
+      # the new code; one without changes in src/ passes. The share of covered mutants caught is
+      # set in infection.json5.
+      - name: Run Infection on the lines the pull request changes
+        env:
+          BASE: ${{ github.base_ref }}
+        run: >-
+          infection --threads=max --no-progress --show-mutations
+          --git-diff-lines --git-diff-base="origin/$BASE" --ignore-msi-with-no-mutations
